@@ -1,0 +1,43 @@
+data:
+  raw_dir: data/raw/ml-25m
+  processed_dir: data/processed
+  positive_rating: 4.0          # ratings at or above this count as positive interactions
+  val_quantile: 0.90            # time-based split points over all interactions
+  test_quantile: 0.95
+  max_history: 50
+  popularity_half_life_days: 30
+
+two_tower:
+  embed_dim: 64
+  hidden_dim: 256
+  temperature: 0.05
+  batch_size: 2048
+  epochs: 5
+  lr: 0.001
+  weight_decay: 1.0e-6
+
+sasrec:
+  embed_dim: 64
+  num_blocks: 2
+  num_heads: 2
+  dropout: 0.2
+  num_negatives: 100
+  batch_size: 512
+  epochs: 10
+  lr: 0.001
+
+mf:
+  embed_dim: 64
+  batch_size: 4096
+  epochs: 5
+  lr: 0.003
+
+eval:
+  retrieve_k: 200
+  recall_k: [20, 50, 100]
+  ndcg_k: 10
+  bootstrap_samples: 1000
+
+serving:
+  artifacts_dir: artifacts
+  faiss_index: hnsw
