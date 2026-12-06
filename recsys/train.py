@@ -128,7 +128,7 @@ def main() -> None:
     p.add_argument("--out", default="artifacts")
     args = p.parse_args()
 
-    cfg = yaml.safe_load(open(args.config))
+    cfg = yaml.safe_load(Path(args.config).read_text())
     processed = str(Path(cfg["data"]["processed_dir"]).resolve())
 
     ray.init(ignore_reinit_error=True)

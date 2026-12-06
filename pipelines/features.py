@@ -127,7 +127,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="configs/default.yaml")
     args = p.parse_args()
-    build(yaml.safe_load(open(args.config)))
+    build(yaml.safe_load(Path(args.config).read_text()))
 
 
 if __name__ == "__main__":

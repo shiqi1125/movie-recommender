@@ -81,10 +81,10 @@ def mf_ranking(mf: MatrixFactorization, users: EvalUsers, k: int) -> list[list[i
 def summarize(name: str, ranked: list[list[int]], users: EvalUsers, cfg: dict) -> dict:
     out = {}
     for k in cfg["eval"]["recall_k"]:
-        vals = [recall_at_k(r, t, k) for r, t in zip(ranked, users.targets)]
+        vals = [recall_at_k(r, t, k) for r, t in zip(ranked, users.targets, strict=True)]
         out[f"recall@{k}"] = (bootstrap_ci(vals, cfg["eval"]["bootstrap_samples"]), vals)
     nk = cfg["eval"]["ndcg_k"]
-    vals = [ndcg_at_k(r, t, nk) for r, t in zip(ranked, users.targets)]
+    vals = [ndcg_at_k(r, t, nk) for r, t in zip(ranked, users.targets, strict=True)]
     out[f"ndcg@{nk}"] = (bootstrap_ci(vals, cfg["eval"]["bootstrap_samples"]), vals)
     for metric, ((mean, lo, hi), _) in out.items():
         print(f"{name:<12} {metric:<10} {mean:.4f}  [{lo:.4f}, {hi:.4f}]")
@@ -102,7 +102,7 @@ def main() -> None:
     p.add_argument("--max-users", type=int, default=0)
     args = p.parse_args()
 
-    cfg = yaml.safe_load(open(args.config))
+    cfg = yaml.safe_load(Path(args.config).read_text())
     processed = cfg["data"]["processed_dir"]
     meta = load_meta(processed)
     art = Path(args.artifacts)

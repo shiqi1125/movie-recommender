@@ -10,7 +10,6 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-import numpy as np
 import torch
 import yaml
 from fastapi import FastAPI, HTTPException
@@ -25,9 +24,13 @@ CONFIG = os.getenv("RECSYS_CONFIG", "configs/default.yaml")
 state: dict = {}
 
 
+def load_config(path) -> dict:
+    return yaml.safe_load(Path(path).read_text())
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    cfg = yaml.safe_load(open(CONFIG))
+    cfg = load_config(CONFIG)
     art = Path(cfg["serving"]["artifacts_dir"])
     meta = load_meta(cfg["data"]["processed_dir"])
     tt, sr = cfg["two_tower"], cfg["sasrec"]
@@ -95,7 +98,7 @@ def recommend(req: RecommendRequest):
     top = torch.topk(scores, min(req.k, len(cands)))
     movies = [
         Movie(movie_id=int(items.movie_id[cands[j]]), title=items.title.get(cands[j], ""), score=float(s))
-        for s, j in zip(top.values.tolist(), top.indices.tolist())
+        for s, j in zip(top.values.tolist(), top.indices.tolist(), strict=True)
     ]
     return RecommendResponse(movies=movies, candidates=len(cands),
                              latency_ms=round((time.perf_counter() - t0) * 1000, 2))
